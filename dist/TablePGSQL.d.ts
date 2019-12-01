@@ -1,6 +1,7 @@
 import { QueryResult } from 'pg';
 import { ClientPGSQL } from './ClientPGSQL';
-import { Table, Row } from './Table';
+import { Table } from './Table';
+import { Row } from './Row';
 export declare class TablePGSQL extends Table {
     private client;
     private tableName;

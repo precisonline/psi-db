@@ -1,7 +1,5 @@
 import { QueryArrayResult } from 'pg';
 
-export type Row = Map<string,any>;
-
 export abstract class Table {
     abstract init() : Promise<void>
     abstract insert(row : Object) : Promise<number>;

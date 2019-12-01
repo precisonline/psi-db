@@ -1,7 +1,8 @@
 import { QueryArrayResult,QueryResult,QueryResultRow } from 'pg';
 import { ClientPGSQL }    from './ClientPGSQL';
-import { Table, Row }     from './Table';
-import { Logger } from './Logger';
+import { Logger }         from './Logger';
+import { Table }          from './Table';
+import { Row }            from './Row';
 
 export class TablePGSQL extends Table {
 	
