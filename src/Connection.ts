@@ -4,6 +4,6 @@ import { Client }      from './Client';
 
 export abstract class Connection {
     public abstract close()   : Promise<void>;
-    public abstract connect() : Promise<Client>;
+    public abstract connect() : Client;
     public abstract query(sql : string, params?: any) : Promise<QueryResult>;
 }

@@ -1,7 +1,8 @@
 import { QueryArrayResult } from 'pg';
 
 export abstract class Table {
-    abstract init() : Promise<void>
+    abstract init()  : Promise<void>
+    abstract close() : Promise<void>;
     abstract insert(row : Object) : Promise<number>;
     abstract update(row : Object) : Promise<number>;
     abstract upsert(row : Object) : Promise<number>;

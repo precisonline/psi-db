@@ -1,8 +1,9 @@
 import { Pool, QueryResult } from 'pg';
-import { ClientPGSQL } from './ClientPGSQL';
-import { Config } from './Config';
-import { Connection } from './Connection';
-import { Logger } from './Logger';
+import { Client }            from './Client';
+import { ClientPGSQL }       from './ClientPGSQL';
+import { Config }            from './Config';
+import { Connection }        from './Connection';
+import { Logger }            from './Logger';
 
 export class ConnectionPGSQL extends Connection {
 	private pool : Pool;
@@ -32,16 +33,8 @@ export class ConnectionPGSQL extends Connection {
 		await this.pool.end();
 	}
 
-	async connect() : Promise<ClientPGSQL> {
-		let client : ClientPGSQL = new ClientPGSQL(this.pool);
-		try {
-			await client.connect();
-		} catch (e) {
-			let msg : string = 'Unable to create new client';
-			Logger.error(msg);
-			Logger.error(e.message);
-			throw msg;
-		}
+	connect() : Client {
+		let client : Client = new ClientPGSQL(this.pool);
 		return (client);
 	}
 

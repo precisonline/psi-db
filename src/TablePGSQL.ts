@@ -38,6 +38,9 @@ export class TablePGSQL extends Table {
 		}
 	}
 
+	async close() : Promise<void> {
+		await this.client.close();
+	}
 	async insert(row : Row) : Promise<number> {
 		let result : number = 0;
 
