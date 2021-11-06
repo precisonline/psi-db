@@ -6,7 +6,7 @@
       "request": "launch",
       "name": "Launch Program",
       "preLaunchTask": "compile",
-      "program": "${workspaceFolder}/dist/app.js",
+      "program": "${workspaceFolder}/dist/test.js",
       "skipFiles": [
         "<node_internals>/**"
       ]
