@@ -6,6 +6,7 @@ interface CallBack {
 
 export class Row {
     private data : RowType;
+    private orig : RowType;
 
     constructor(data : RowType | Object | null = new Map<string,any>()) {
         if (data instanceof Map) {
@@ -15,6 +16,8 @@ export class Row {
         } else {
             this.data = new Map<string,any>();
         }
+
+        this.orig = this.data;
     }
 
     public set(key : string, value : any) : void {
@@ -47,5 +50,18 @@ export class Row {
 
     public values() : Iterable<any> {
         return (this.data.values());
+    }
+
+    public changedValues() : RowType {
+        let result : RowType = new Map<string,any>();
+        for (let name in this.data.values()) {
+            let origValue : any = this.orig.get(name);
+            let currValue : any = this.data.get(name);
+            if (origValue !== currValue) {
+                result.set(name,currValue);
+            }
+        }
+
+        return(result);
     }
 }

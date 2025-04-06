@@ -1,37 +1,33 @@
 import { QueryArrayResult }  from 'pg';
 import { Connection }        from './Connection';
-import { ConnectionFactory } from './ConnectionFactory';
 import { Row }               from './Row';
 
+let tableCache = new Map<string,Table>();
 export class Table {
   
   private conn       : Connection;
   public  tableName  : string;
   public  cols       : string[];
+
+  static async open(conn: Connection, tableName : string) : Promise<Table> {
+    let result : Table | undefined = tableCache.get(tableName);
+    if (!result) {
+      result = new Table(conn, tableName);
+    }
+
+    return (result);
+  }
   
-  constructor (tableName : string) {
+  constructor(conn : Connection,tableName : string) {
+    this.conn      = conn;
     this.tableName = tableName;
     this.cols      = [];
-
-    this.conn      = ConnectionFactory.connect(tableName);
   }
 
   public async close() : Promise<void> {
     this.conn.close();
   }
 
-  public async begin() : Promise<boolean> {
-    return (await this.conn.begin());
-  }
-
-  public async commit() : Promise<boolean> {
-    return (await this.conn.commit());
-  }
-
-  public async rollback() : Promise<boolean> {
-    return (await this.conn.rollback());
-  }
-  
   public async insert(row : Row) : Promise<number> {
     return (await this.conn.insert(this, row));
   }

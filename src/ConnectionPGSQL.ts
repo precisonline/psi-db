@@ -4,11 +4,10 @@ import { Connection } from './Connection';
 import { Table } from './Table';
 import { Row } from './Row';
 
-export class ConnectionPGSQL extends Connection {
+export class ConnectionPGSQL implements Connection {
   private pool : Pool;
 
   constructor(config : Config) {
-    super();
 
     let params : Object = {
 			"host"     : config.host,

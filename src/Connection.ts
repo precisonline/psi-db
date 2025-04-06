@@ -1,19 +1,19 @@
 import { Table } from './Table';
 import { Row } from './Row';
 
-export abstract class Connection {
-  abstract close() : void;
+export interface Connection {
+  close() : void;
   
-  abstract begin()            : Promise<boolean>;
-  abstract commit()           : Promise<boolean>;
-  abstract rollback() : Promise<boolean>;
+  begin()      : Promise<boolean>;
+  commit()     : Promise<boolean>;
+  rollback()   : Promise<boolean>;
   
-  abstract insert(table : Table, row : Row) : Promise<number>;
-  abstract update(table : Table, row : Row) : Promise<number>;
-  abstract upsert(table : Table, row : Row) : Promise<number>;
+  insert(table : Table, row : Row) : Promise<number>;
+  update(table : Table, row : Row) : Promise<number>;
+  upsert(table : Table, row : Row) : Promise<number>;
   
-  abstract query(sql : string, params? : any) : Promise<any>;
+  query(sql : string, params? : any) : Promise<any>;
   
-  abstract readSingle(table : Table, id : string) : Promise<any>;
-  abstract deleteSingle(table : Table, id : string) : Promise<number>;
+  readSingle(table : Table, id : string) : Promise<any>;
+  deleteSingle(table : Table, id : string) : Promise<number>;
 }

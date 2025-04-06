@@ -1,7 +1,9 @@
 import { Config } from './Config';
 import { ConnectionFactory } from './ConnectionFactory';
+import { ConnectionPGSQL } from './ConnectionPGSQL';
 import { Table } from './Table';
 import { Row } from './Row';
+import { Connection } from './Connection';
 
 (async () => {
 
@@ -19,12 +21,12 @@ import { Row } from './Row';
     db   : 'test'
   }
   
-  ConnectionFactory.setDefault(config); // Set this as the default SQL connection
+  let conn : Connection = ConnectionFactory.connect(config);
 
   // Instantiate a new table
 
   console.log('Opening a table')
-  const table : Table = new Table('test');
+  const table : Table = new Table(conn,'test');
 
   // Read a record from the table
 
@@ -42,7 +44,7 @@ import { Row } from './Row';
   // Begin a transaction
   
   console.log('Starting a transaction');
-  await table.begin();
+  await conn.begin();
 
   // Now change the 'id' in the row and upsert it again
 
@@ -58,7 +60,7 @@ import { Row } from './Row';
 
   // Now cancel the transaction
   console.log('Rolling back the transaction');
-  await table.rollback();
+  await conn.rollback();
 
   // Now select all rows
 
@@ -76,7 +78,7 @@ import { Row } from './Row';
 
   // Now commit the transaction
   console.log('Committing the transaction');
-  await table.commit();
+  await conn.commit();
 
   // Now select all rows
 
