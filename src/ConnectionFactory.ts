@@ -3,8 +3,7 @@ import { ConnectionPGSQL } from './ConnectionPGSQL';
 import { Config }          from './Config';
 
 export class ConnectionFactory {
-    private static defaultConfig : Config;
-    private static dbs           : Map<string, Connection> = new Map<string, Connection>();
+    private static dbs : Map<string, Connection> = new Map<string, Connection>();
     
     public static connect(config : Config) : Connection {
         let result : Connection;

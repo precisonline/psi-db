@@ -52,6 +52,11 @@ export class Row {
         return (this.data.values());
     }
 
+    public isChanged(fieldName : string) : boolean {
+        let result : boolean;
+        return (this.data.get(fieldName) != this.orig.get(fieldName));
+    }
+    
     public changedValues() : RowType {
         let result : RowType = new Map<string,any>();
         for (let name in this.data.values()) {

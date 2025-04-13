@@ -14,7 +14,7 @@ import { Connection } from './Connection';
   let config : Config = {
     name : 'testing',
     type : 'pg',
-    host : '10.1.238.187',
+    host : 'localhost',
     user : 'testuser',
     pass : '@lway$0n',
     port : '5432',

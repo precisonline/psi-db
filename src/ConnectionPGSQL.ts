@@ -6,9 +6,9 @@ import { Row } from './Row';
 
 export class ConnectionPGSQL implements Connection {
   private pool : Pool;
+	private config : Config;
 
   constructor(config : Config) {
-
     let params : Object = {
 			"host"     : config.host,
 			"user"     : config.user,
@@ -17,10 +17,11 @@ export class ConnectionPGSQL implements Connection {
 			"database" : config.db
 		}
 
-    this.pool = new Pool(params);
+    this.pool   = new Pool(params);
+		this.config = config;
   }
 
-  async query(sql : any, params : any = null) : Promise<any> {
+	async query(sql : any, params : any = null) : Promise<any> {
     let result : any = await this.pool.query(sql, params);
     return (result.rows);
 	}
@@ -54,9 +55,11 @@ export class ConnectionPGSQL implements Connection {
 	}
 
   private async loadMetaData(table : Table) : Promise<void> {
+		
 		let req = {
-			text: 'select get_columns($1) as col',
-			values: [table.tableName],
+			text: 'SELECT column_name, data_type, character_maximum_length, is_nullable, is_identity\
+			 FROM information_schema.columns WHERE table_catalog = $1 and table_name = $2',
+			values: [this.config.db, table.tableName],
 			rowMode: ''
 		};
 
@@ -84,11 +87,14 @@ export class ConnectionPGSQL implements Connection {
 
 		row.forEach((value,key) => {
 			if (table.cols.includes(key)) {
-				colNames[colPos]  = key;
-				colValues[colPos] = row.get(key);
-				colParams[colPos] = '$' + (colPos + 1);
-	
-				colPos++;
+				row.set(key,value);
+				if (row.isChanged(key)) {
+					colNames[colPos]  = key;
+					colValues[colPos] = row.get(key);
+					colParams[colPos] = '$' + (colPos + 1);
+					
+					colPos++;
+				}
 			}
 		});
 	
@@ -120,13 +126,16 @@ export class ConnectionPGSQL implements Connection {
 		let colPos : number = 0;
 		row.forEach((value,key) => {
 			if (table.cols.includes(key)) {
+				row.set(key,value);
 				if (key != 'id') {
 					colPos++;
 					colNames[colPos]     = key;
 					colValues[colPos]    = value;
 					colSets.push(key + ' = $' + (colPos + 1));
 				} else {
-					colValues[0]         = value;
+					if (row.isChanged(key)) {
+						colValues[0]         = value;
+					}
 				}
 			}
 		});
