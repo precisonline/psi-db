@@ -1,10 +1,10 @@
-import { Pool } from 'pg';
-import { Config } from './Config';
-import { Connection } from './Connection';
-import { Table } from './Table';
-import { Row } from './Row';
+import { Pool }   from 'pg';
+import Config     from './Config';
+import Connection from './Connection';
+import Table      from './Table';
+import Row        from './Row'; 
 
-export class ConnectionPGSQL implements Connection {
+export default class ConnectionPGSQL implements Connection {
   private pool : Pool;
 	private config : Config;
 

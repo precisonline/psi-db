@@ -1,8 +1,8 @@
-import { Connection }      from './Connection';
-import { ConnectionPGSQL } from './ConnectionPGSQL';
-import { Config }          from './Config';
+import Connection      from './Connection';
+import ConnectionPGSQL from './ConnectionPGSQL';
+import Config          from './Config';
 
-export class ConnectionFactory {
+export default class ConnectionFactory {
     private static dbs : Map<string, Connection> = new Map<string, Connection>();
     
     public static connect(config : Config) : Connection {

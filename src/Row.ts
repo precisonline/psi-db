@@ -4,7 +4,7 @@ interface CallBack {
     ( key : string, value : any) : any
 }
 
-export class Row {
+export default class Row {
     private data : RowType;
     private orig : RowType;
 

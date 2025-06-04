@@ -1,9 +1,8 @@
-import { Config } from './Config';
-import { ConnectionFactory } from './ConnectionFactory';
-import { ConnectionPGSQL } from './ConnectionPGSQL';
-import { Table } from './Table';
-import { Row } from './Row';
-import { Connection } from './Connection';
+import Config            from './Config';
+import ConnectionFactory from './ConnectionFactory';
+import Table             from './Table';
+import Row               from './Row';
+import Connection        from './Connection';
 
 (async () => {
 

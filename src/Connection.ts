@@ -1,7 +1,7 @@
-import { Table } from './Table';
-import { Row } from './Row';
+import Table from './Table';
+import Row   from './Row';
 
-export interface Connection {
+export default interface Connection {
   close() : void;
   
   begin()      : Promise<boolean>;

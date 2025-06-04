@@ -1,9 +1,8 @@
-import { QueryArrayResult }  from 'pg';
-import { Connection }        from './Connection';
-import { Row }               from './Row';
+import Connection            from './Connection';
+import Row                   from './Row';
 
 let tableCache = new Map<string,Table>();
-export class Table {
+export default class Table {
   
   private conn       : Connection;
   public  tableName  : string;
@@ -49,7 +48,7 @@ export class Table {
     return (await this.conn.deleteSingle(this, id));
   };
 
-  public async query(sql : string, params?: any) : Promise<QueryArrayResult> {
+  public async query(sql : string, params?: any) : Promise<Map<string,any>> {
     return (await this.conn.query(sql, params));
   }
 }
