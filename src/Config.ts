@@ -1,4 +1,4 @@
-export default interface Config {
+export interface Config {
   name : string,
   type : string,
   host : string,

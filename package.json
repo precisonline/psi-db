@@ -2,21 +2,22 @@
   "name": "psi-db",
   "version": "1.0.1",
   "description": "DB Typescript Library",
-  "files": [
-    "dist/*",
-    "src/*"
-  ],
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
   "scripts": {
-    "tsc": "tsc"
+    "clean": "del-cli ./dist tsconfig.tsbuildinfo",
+    "build": "npm run clean && tsc"
   },
   "keywords": [],
-  "author": "",
+  "author": "Kevin King",
   "license": "ISC",
   "dependencies": {
-    "pg": "^8.16.0",
-    "typescript": "^5.8.3"
+    "pg": "^8.16.0"
   },
   "devDependencies": {
-    "@types/pg": "^8.15.4"
+    "@types/pg": "^8.15.4",
+    "del-cli": "^6.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
   }
 }

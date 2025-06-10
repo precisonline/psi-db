@@ -1,8 +1,8 @@
-import Connection            from './Connection';
-import Row                   from './Row';
+import { Connection } from './Connection';
+import { Row }        from './Row';
 
 let tableCache = new Map<string,Table>();
-export default class Table {
+export class Table {
   
   private conn       : Connection;
   public  tableName  : string;

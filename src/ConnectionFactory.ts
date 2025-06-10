@@ -1,8 +1,8 @@
-import Connection      from './Connection';
-import ConnectionPGSQL from './ConnectionPGSQL';
-import Config          from './Config';
+import { Connection }      from './Connection';
+import { ConnectionPGSQL } from './ConnectionPGSQL';
+import { Config }          from './Config';
 
-export default class ConnectionFactory {
+export class ConnectionFactory {
     private static dbs : Map<string, Connection> = new Map<string, Connection>();
     
     public static connect(config : Config) : Connection {
@@ -26,9 +26,9 @@ export default class ConnectionFactory {
                 db = new ConnectionPGSQL(config);
                 break;
             default:
-                let msg : string = 'Database type is not supported';
+                const msg : string = 'Database type is not supported';
                 //Logger.error(msg);
-                throw msg;
+                throw Error(msg);
                 break;
         }
 
