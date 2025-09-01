@@ -1,4 +1,4 @@
-type RowType = Map<string,any>;
+export type RowType = Map<string,any>;
 
 interface CallBack {
     ( key : string, value : any) : any
@@ -38,6 +38,10 @@ export class Row {
         }
 
         return (result);
+    }
+
+    public del(key : string) {
+        this.data.delete(key);
     }
 
     public forEach(cb : CallBack) : void {

@@ -30,6 +30,9 @@ class Row {
         }
         return (result);
     }
+    del(key) {
+        this.data.delete(key);
+    }
     forEach(cb) {
         this.data.forEach(cb);
     }

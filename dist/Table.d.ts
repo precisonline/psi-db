@@ -10,8 +10,8 @@ export declare class Table {
     insert(row: Row): Promise<number>;
     update(row: Row): Promise<number>;
     upsert(row: Row): Promise<number>;
-    readSingle(id: string): Promise<any>;
+    readSingle(id: string): Promise<Row>;
     deleteSingle(id: string): Promise<number>;
-    query(sql: string, params?: any): Promise<Map<string, any>>;
+    query(sql: string, params?: any): Promise<Row[]>;
 }
 //# sourceMappingURL=Table.d.ts.map

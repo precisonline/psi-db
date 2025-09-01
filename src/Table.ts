@@ -40,7 +40,7 @@ export class Table {
   }
  
 
-  public async readSingle(id : string) : Promise<any> {
+  public async readSingle(id : string) : Promise<Row> {
     return (await this.conn.readSingle(this, id));
   }
 
@@ -48,7 +48,7 @@ export class Table {
     return (await this.conn.deleteSingle(this, id));
   };
 
-  public async query(sql : string, params?: any) : Promise<Map<string,any>> {
+  public async query(sql : string, params?: any) : Promise<Row[]> {
     return (await this.conn.query(sql, params));
   }
 }

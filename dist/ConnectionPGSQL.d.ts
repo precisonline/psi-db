@@ -9,7 +9,7 @@ export declare class ConnectionPGSQL implements Connection {
     private client;
     constructor(config: Config);
     getPoolClient(): Promise<PoolClient>;
-    query(sql: any, params?: any): Promise<any>;
+    query(sql: any, params?: any): Promise<Array<Row>>;
     close(): void;
     begin(): Promise<boolean>;
     commit(): Promise<boolean>;
@@ -18,7 +18,7 @@ export declare class ConnectionPGSQL implements Connection {
     insert(table: Table, row: Row): Promise<number>;
     update(table: Table, row: Row): Promise<number>;
     upsert(table: Table, row: Row): Promise<number>;
-    readSingle(table: Table, id: string): Promise<any>;
+    readSingle(table: Table, id: string): Promise<Row>;
     deleteSingle(table: Table, id: string): Promise<number>;
 }
 //# sourceMappingURL=ConnectionPGSQL.d.ts.map

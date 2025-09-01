@@ -2,12 +2,12 @@ import { Pool, PoolClient } from 'pg';
 import { Config }     			from './Config';
 import { Connection } 			from './Connection';
 import { Table }      			from './Table';
-import { Row }        			from './Row'; 
+import { Row, RowType }     from './Row'; 
 
 export class ConnectionPGSQL implements Connection {
-  private pool : Pool;
+  private pool   : Pool;
 	private config : Config;
-	private client: PoolClient | null;
+	private client : PoolClient | null;
 
   constructor(config : Config) {
     let params : Object = {
@@ -28,9 +28,16 @@ export class ConnectionPGSQL implements Connection {
 		return (this.client);
 	}
 
-	async query(sql : any, params : any = null) : Promise<any> {
-    let result : any = await this.pool.query(sql, params);
-    return (result.rows);
+	async query(sql : any, params : any = null) : Promise<Array<Row>> {
+    let result  : Array<Row> = new Array<Row>;
+		let qresult : any = await this.pool.query(sql, params);
+		
+		for (let thisRow of qresult.rows) {
+			var row : Row = new Row(thisRow);
+			result.push(row);
+		}
+
+    return (result);
 	}
 
   close() : void {
@@ -278,14 +285,14 @@ export class ConnectionPGSQL implements Connection {
 		return (result);
 	}
 
-	async readSingle(table : Table, id : string) : Promise<any> {
+	async readSingle(table : Table, id : string) : Promise<Row> {
 		let req = {
 			text: 'select * from ' + table.tableName + ' where id = $1',
 			values: [id]
 		}
 
 		let result : any = await this.pool.query(req);
-		result = result.rows[0];
+		result = new Row({ ...result.rows[0] });
 	
 		return (result);
 	}

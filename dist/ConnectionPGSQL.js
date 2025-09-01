@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ConnectionPGSQL = void 0;
 const pg_1 = require("pg");
+const Row_1 = require("./Row");
 class ConnectionPGSQL {
     constructor(config) {
         let params = {
@@ -20,8 +21,13 @@ class ConnectionPGSQL {
         return (this.client);
     }
     async query(sql, params = null) {
-        let result = await this.pool.query(sql, params);
-        return (result.rows);
+        let result = new Array;
+        let qresult = await this.pool.query(sql, params);
+        for (let thisRow of qresult.rows) {
+            var row = new Row_1.Row(thisRow);
+            result.push(row);
+        }
+        return (result);
     }
     close() {
         if (this.client) {
@@ -240,7 +246,7 @@ class ConnectionPGSQL {
             values: [id]
         };
         let result = await this.pool.query(req);
-        result = result.rows[0];
+        result = new Row_1.Row({ ...result.rows[0] });
         return (result);
     }
     async deleteSingle(table, id) {
