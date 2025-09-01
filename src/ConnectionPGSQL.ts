@@ -1,12 +1,13 @@
-import { Pool }       from 'pg';
-import { Config }     from './Config';
-import { Connection } from './Connection';
-import { Table }      from './Table';
-import { Row }        from './Row'; 
+import { Pool, PoolClient } from 'pg';
+import { Config }     			from './Config';
+import { Connection } 			from './Connection';
+import { Table }      			from './Table';
+import { Row }        			from './Row'; 
 
 export class ConnectionPGSQL implements Connection {
   private pool : Pool;
 	private config : Config;
+	private client: PoolClient | null;
 
   constructor(config : Config) {
     let params : Object = {
@@ -18,8 +19,14 @@ export class ConnectionPGSQL implements Connection {
 		}
 
     this.pool   = new Pool(params);
+		this.client = null;
 		this.config = config;
   }
+
+	async getPoolClient() : Promise<PoolClient> {
+		this.client = await this.pool.connect();
+		return (this.client);
+	}
 
 	async query(sql : any, params : any = null) : Promise<any> {
     let result : any = await this.pool.query(sql, params);
@@ -27,127 +34,192 @@ export class ConnectionPGSQL implements Connection {
 	}
 
   close() : void {
+		if (this.client) {
+			this.client.release();
+		}
     this.pool.end();
   }
 	
 	async begin() : Promise<boolean> {
 		let result : boolean = false;
-		await this.pool.query('BEGIN');
-		result = true;
+		try {
+			await this.getPoolClient();
+			if (this.client) {
+				await this.client.query('BEGIN');
+				result = true
+			}
+		} catch (e: any) {
+			this.client = null;
+		}
 
 		return (result);
 	}
 
 	async commit() : Promise<boolean> {
 		let result : boolean = false;
-		await this.pool.query('COMMIT')
-		result = true;
-
+		try {
+			await this.getPoolClient();
+			if (this.client) {
+				await this.pool.query('COMMIT')
+				this.client.release();
+				this.client = null;
+				result = true;
+			}
+		} catch (e: any) {
+			throw 'Failed commit: ' + e;
+		}
+		
 		return (result);
 	}
-
+	
 	async rollback() : Promise<boolean> {
 		let result : boolean = false;
-		await this.pool.query('ROLLBACK');
-		result = true;
+		try {
+			await this.getPoolClient();
+			if (this.client) {
+				await this.pool.query('ROLLBACK');
+				this.client.release();
+				this.client = null;
+				result = true;
+			}
+		} catch (e: any) {
+			throw 'Failed rollback: ' + e;
+		}
 		
 		return (result);
 	}
 
   private async loadMetaData(table : Table) : Promise<void> {
 		
+		let db     : string = this.config.db;
+		let schema : string = '';
+		let name   : string = '';
+		
+		const tableNameParts = table.tableName.split('.');
+		const tableNamePartsCnt = tableNameParts.length;
+		switch (tableNamePartsCnt) {
+			case 1:
+				[ schema, name]  = ['public', tableNameParts[0]];
+				break;
+			case 2:
+				[ schema, name] = [ tableNameParts[0], tableNameParts[1]];
+				break;
+			case 3:
+				[ db, schema, name] = [ tableNameParts[0], tableNameParts[1], tableNameParts[2]];
+				break;
+		}
 		let req = {
 			text: 'SELECT column_name, data_type, character_maximum_length, is_nullable, is_identity\
-			 FROM information_schema.columns WHERE table_catalog = $1 and table_name = $2',
-			values: [this.config.db, table.tableName],
+			 FROM information_schema.columns WHERE table_catalog = $1 and table_schema = $2 and table_name = $3',
+			values: [db, schema, name],
 			rowMode: ''
 		};
 
 		let result : any = await this.pool.query(req);
 		let rows = result.rows;
 		for(let row of rows) {
-			table.cols.push(row['col']);
+			table.cols.push(row['column_name']);
 		}
 	}
 
 	async insert(table : Table, row : Row) : Promise<number> {
 		let result : number = 0;
 
-		if (table.cols.length == 0) {
-			await this.loadMetaData(table);
-		}
+		try {
+			if (this.client === null) {
+				await this.getPoolClient();
+			}
 
-		let colNames  : string[] = [];
-		let colValues : string[] = [];
-		let colParams : string[] = [];
+			if (table.cols.length == 0) {
+				await this.loadMetaData(table);
+			}
+
+			let colNames  : string[] = [];
+			let colValues : string[] = [];
+			let colParams : string[] = [];
+		
+			let colPos : number = 0;
+			let col : string;
+			let value : any;
 	
-		let colPos : number = 0;
-		let col : string;
-		let value : any;
+			row.forEach((value,key) => {
+				if (table.cols.includes(key)) {
+					row.set(key,value);
+					if (row.isChanged(key)) {
+						colNames[colPos]  = key;
+						colValues[colPos] = row.get(key);
+						colParams[colPos] = '$' + (colPos + 1);
+						
+						colPos++;
+					}
+				}
+			});
 
-		row.forEach((value,key) => {
-			if (table.cols.includes(key)) {
-				row.set(key,value);
-				if (row.isChanged(key)) {
-					colNames[colPos]  = key;
-					colValues[colPos] = row.get(key);
-					colParams[colPos] = '$' + (colPos + 1);
-					
-					colPos++;
+			if (colPos > 0) {
+				let sql : string;
+
+				sql = 'insert into ' + table.tableName;
+				sql += ' (' + colNames.join() + ')';
+				sql += ' values (' + colParams.join() + ')';
+		
+				if (this.client) {
+					let resp : any = await this.client.query(sql, colValues);
+					result = resp.rowCount;
 				}
 			}
-		});
-	
-		if (colPos > 0) {
-			let sql : string;
-
-			sql = 'insert into ' + table.tableName;
-			sql += ' (' + colNames.join() + ')';
-			sql += ' values (' + colParams.join() + ')';
-	
-			let resp : any = await this.pool.query(sql, colValues);
-			result = resp.rowCount;
+		} catch (e: any) {
+			throw 'Failed insert: ' + e;
 		}
-		
+	
 		return (result);
 	}
 
 	async update(table : Table, row : Row) : Promise<number> {
 		let result : number = 0;
 		
-		if (table.cols.length == 0) {
-			await this.loadMetaData(table);
-		}
+		try {
+			if (this.client === null) {
+				await this.getPoolClient();
+			}
 
-		let colNames  : string[]  = [];
-		let colValues : string[]  = [];
-		let colSets   : string[]  = [];
-	
-		let colPos : number = 0;
-		row.forEach((value,key) => {
-			if (table.cols.includes(key)) {
-				row.set(key,value);
-				if (key != 'id') {
-					colPos++;
-					colNames[colPos]     = key;
-					colValues[colPos]    = value;
-					colSets.push(key + ' = $' + (colPos + 1));
-				} else {
-					if (row.isChanged(key)) {
-						colValues[0]         = value;
+			if (table.cols.length == 0) {
+				await this.loadMetaData(table);
+			}
+
+			let colNames  : string[]  = [];
+			let colValues : string[]  = [];
+			let colSets   : string[]  = [];
+		
+			let colPos : number = 0;
+			row.forEach((value,key) => {
+				if (table.cols.includes(key)) {
+					row.set(key,value);
+					if (key != 'id') {
+						colPos++;
+						colNames[colPos]     = key;
+						colValues[colPos]    = value;
+						colSets.push(key + ' = $' + (colPos + 1));
+					} else {
+						if (row.isChanged(key)) {
+							colValues[0]         = value;
+						}
 					}
 				}
-			}
-		});
-	
-		if (colPos > 0) {
-			let sql : string;
-			sql  = 'update ' + table.tableName;
-			sql += ' set ' + colSets.join();
-			sql += ' where id = $1'
+			});
+		
+			if (colPos > 0) {
+				let sql : string;
+				sql  = 'update ' + table.tableName;
+				sql += ' set ' + colSets.join();
+				sql += ' where id = $1'
 
-			let resp : any = await this.pool.query(sql, colValues);
-			result = resp.rowCount;
+				if (this.client) {
+					let resp : any = await this.client.query(sql, colValues);
+					result = resp.rowCount;
+				}
+			}
+		} catch (e : any) {
+			throw 'Failed update: ' + e;
 		}
 
 		return (result);
@@ -156,41 +228,51 @@ export class ConnectionPGSQL implements Connection {
 	async upsert(table : Table, row : Row) : Promise<number> {
 		let result : number = 0;
 
-		if (table.cols.length == 0) {
-			await this.loadMetaData(table);
-		}
-
-		let colNames  : string[] = [];
-		let colValues : string[] = [];
-		let colSets   : string[] = [];
-		let colParams : string[] = [];
-	
-		let colPos : number = 0;
-		row.forEach((value,key) => {
-			if (table.cols.includes(key)) {
-				colNames[colPos]  = key;
-				colValues[colPos] = value;
-				colParams[colPos] = '$' + (colPos + 1);
-	
-				if (key != 'id') {
-					colSets.push(key + ' = $' + (colPos + 1));
-				}
-	
-				colPos++;
+		try{
+			if (this.client === null) {
+				await this.getPoolClient();
 			}
-		});
-	
-		if (colPos > 0) {
-			let sql : string;
 
-			sql = 'insert into ' + table.tableName;
-			sql += ' (' + colNames.join() + ')';
-			sql += ' values (' + colParams.join() + ')';
-			sql += ' on conflict (id) do update set ';
-			sql += colSets.join();
-	
-			let resp : any = await this.pool.query(sql, colValues);
-			result = resp.rowCount;
+			if (table.cols.length == 0) {
+				await this.loadMetaData(table);
+			}
+
+			let colNames  : string[] = [];
+			let colValues : string[] = [];
+			let colSets   : string[] = [];
+			let colParams : string[] = [];
+		
+			let colPos : number = 0;
+			row.forEach((value,key) => {
+				if (table.cols.includes(key)) {
+					colNames[colPos]  = key;
+					colValues[colPos] = value;
+					colParams[colPos] = '$' + (colPos + 1);
+		
+					if (key != 'id') {
+						colSets.push(key + ' = $' + (colPos + 1));
+					}
+		
+					colPos++;
+				}
+			});
+		
+			if (colPos > 0) {
+				let sql : string;
+
+				sql = 'insert into ' + table.tableName;
+				sql += ' (' + colNames.join() + ')';
+				sql += ' values (' + colParams.join() + ')';
+				sql += ' on conflict (id) do update set ';
+				sql += colSets.join();
+		
+				if(this.client) {
+					let resp : any = await this.client.query(sql, colValues);
+					result = resp.rowCount;
+				}
+			}
+		} catch (e: any) {
+			throw 'Failed upsert: ' + e;
 		}
 
 		return (result);
@@ -216,8 +298,17 @@ export class ConnectionPGSQL implements Connection {
 			values: [id]
 		}
 
-		let resp : any = await this.pool.query(query);
-		result = resp.rowCount;
+		try {
+			await this.getPoolClient();
+			if (this.client) {
+				let resp : any = await this.client.query(query);
+				result = resp.rowCount;
+			} else {
+				throw 'Unable to procure client from pool';
+			}
+		} catch (e: any) {
+			throw 'Failed deleteSingle: ' + e;
+		}
 		
 		return (result);
 	}

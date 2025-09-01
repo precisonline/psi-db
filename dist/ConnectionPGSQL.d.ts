@@ -1,3 +1,4 @@
+import { PoolClient } from 'pg';
 import { Config } from './Config';
 import { Connection } from './Connection';
 import { Table } from './Table';
@@ -5,7 +6,9 @@ import { Row } from './Row';
 export declare class ConnectionPGSQL implements Connection {
     private pool;
     private config;
+    private client;
     constructor(config: Config);
+    getPoolClient(): Promise<PoolClient>;
     query(sql: any, params?: any): Promise<any>;
     close(): void;
     begin(): Promise<boolean>;

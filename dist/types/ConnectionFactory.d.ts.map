@@ -1,1 +1,0 @@
-{"version":3,"file":"ConnectionFactory.d.ts","sourceRoot":"","sources":["../../src/ConnectionFactory.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,UAAU,EAAE,MAAW,cAAc,CAAC;AAE/C,OAAO,EAAE,MAAM,EAAE,MAAe,UAAU,CAAC;AAE3C,qBAAa,iBAAiB;IAC1B,OAAO,CAAC,MAAM,CAAC,GAAG,CAA2D;WAE/D,OAAO,CAAC,MAAM,EAAG,MAAM,GAAI,UAAU;WAarC,KAAK,CAAC,MAAM,EAAG,MAAM,GAAI,UAAU;WAiBnC,KAAK,IAAK,IAAI;CAK/B"}
