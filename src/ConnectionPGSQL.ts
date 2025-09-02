@@ -29,12 +29,11 @@ export class ConnectionPGSQL implements Connection {
 	}
 
 	async query(sql : any, params : any = null) : Promise<Array<Row>> {
-    let result  : Array<Row> = new Array<Row>;
-		let qresult : any = await this.pool.query(sql, params);
+    let result : Array<Row> = new Array<Row>;
+		let rows   : any = await this.pool.query(sql, params);
 		
-		for (let thisRow of qresult.rows) {
-			var row : Row = new Row(thisRow);
-			result.push(row);
+		for (let row of rows.rows) {
+			result.push(new Row(row));
 		}
 
     return (result);

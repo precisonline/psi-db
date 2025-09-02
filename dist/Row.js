@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Row = void 0;
 class Row {
-    constructor(data = new Map()) {
+    constructor(data) {
         if (data instanceof Map) {
             this.data = data;
         }
@@ -14,36 +14,87 @@ class Row {
         }
         this.orig = this.data;
     }
-    set(key, value) {
-        this.data.set(key, value);
-    }
-    get(key = '', dflt = null) {
-        let result;
-        if (key == '') {
-            result = this.data;
+    set(key, value, which = 'data') {
+        switch (which) {
+            case 'data':
+                this.data.set(key, value);
+                break;
+            case 'orig':
+                this.orig.set(key, value);
+                break;
+            case 'both':
+                this.data.set(key, value);
+                this.orig.set(key, value);
+                break;
+            default:
+                break;
         }
-        else {
-            result = this.data.get(key);
+    }
+    get(key = '', dflt = null, which = 'data') {
+        let result;
+        switch (which) {
+            case 'data':
+                result = this.data;
+                break;
+            case 'orig':
+                result = this.orig;
+                break;
+            default:
+                result = new Row();
+                break;
+        }
+        if (key != '') {
+            result = result.get(key);
         }
         if (result == null) {
             result = dflt;
         }
         return (result);
     }
-    del(key) {
-        this.data.delete(key);
+    del(key, which = 'data') {
+        switch (which) {
+            case 'data':
+                this.data.delete(key);
+                break;
+            case 'orig':
+                this.orig.delete(key);
+                break;
+        }
+    }
+    keys(which = 'data') {
+        let result;
+        switch (which) {
+            case 'data':
+                result = this.data;
+                break;
+            case 'orig':
+                result = this.orig;
+                break;
+            default:
+                result = new Row();
+                break;
+        }
+        return (result.keys());
+    }
+    values(which = 'data') {
+        let result;
+        switch (which) {
+            case 'data':
+                result = this.data;
+                break;
+            case 'orig':
+                result = this.orig;
+                break;
+            default:
+                result = new Row();
+                break;
+        }
+        return (result.values());
     }
     forEach(cb) {
         this.data.forEach(cb);
     }
-    keys() {
-        return (this.data.keys());
-    }
-    values() {
-        return (this.data.values());
-    }
     isChanged(fieldName) {
-        let result;
         return (this.data.get(fieldName) != this.orig.get(fieldName));
     }
     changedValues() {

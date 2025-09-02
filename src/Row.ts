@@ -8,7 +8,7 @@ export class Row {
     private data : RowType;
     private orig : RowType;
 
-    constructor(data : RowType | Object | null = new Map<string,any>()) {
+    constructor(data? : RowType | Object | null) {
         if (data instanceof Map) {
             this.data = <RowType> data;
         } else if (data instanceof Object) {
@@ -20,17 +20,39 @@ export class Row {
         this.orig = this.data;
     }
 
-    public set(key : string, value : any) : void {
-        this.data.set(key,value);
+    public set(key : string, value : any, which: string = 'data') : void {
+        switch (which) {
+            case 'data':
+                this.data.set(key,value);
+                break;
+            case 'orig':
+                this.orig.set(key,value);
+                break;
+            case 'both':
+                this.data.set(key,value);
+                this.orig.set(key,value);
+                break;
+            default:
+                break;
+        }
     }
 
-    public get(key : string = '', dflt : any = null) {
+    public get(key : string = '', dflt : any = null, which: string = 'data') : any {
         let result : any;
+        switch(which) {
+            case 'data':
+                result = this.data;
+                break;
+            case 'orig':
+                result = this.orig;
+                break;
+            default:
+                result = new Row();
+                break;
+        }
 
-        if (key == '') {
-            result = this.data;
-        } else {
-            result = this.data.get(key);
+        if (key != '') {
+            result = result.get(key);
         }
 
         if (result == null) {
@@ -40,24 +62,56 @@ export class Row {
         return (result);
     }
 
-    public del(key : string) {
-        this.data.delete(key);
+    public del(key : string, which: string = 'data') : void {
+        switch (which) {
+            case 'data':
+                this.data.delete(key);
+                break;
+            case 'orig':
+                this.orig.delete(key);
+                break;
+        }
+    }
+
+    public keys(which: string = 'data') : Iterable<string> {
+        let result : any;
+        switch(which) {
+            case 'data':
+                result = this.data;
+                break;
+            case 'orig':
+                result = this.orig;
+                break;
+            default:
+                result = new Row();
+                break;
+        }
+
+        return (result.keys());
+    }
+
+    public values(which: string = 'data') : Iterable<any> {
+        let result : any;
+        switch(which) {
+            case 'data':
+                result = this.data;
+                break;
+            case 'orig':
+                result = this.orig;
+                break;
+            default:
+                result = new Row();
+                break;
+        }
+
+        return (result.values());
     }
 
     public forEach(cb : CallBack) : void {
         this.data.forEach(cb);
     }
 
-    public keys() : Iterable<string> {
-        return (this.data.keys());
-    }
-
-    public values() : Iterable<any> {
-        return (this.data.values());
-    }
-
     public isChanged(fieldName : string) : boolean {
-        let result : boolean;
         return (this.data.get(fieldName) != this.orig.get(fieldName));
     }
     

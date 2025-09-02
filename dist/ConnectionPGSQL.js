@@ -22,10 +22,9 @@ class ConnectionPGSQL {
     }
     async query(sql, params = null) {
         let result = new Array;
-        let qresult = await this.pool.query(sql, params);
-        for (let thisRow of qresult.rows) {
-            var row = new Row_1.Row(thisRow);
-            result.push(row);
+        let rows = await this.pool.query(sql, params);
+        for (let row of rows.rows) {
+            result.push(new Row_1.Row(row));
         }
         return (result);
     }

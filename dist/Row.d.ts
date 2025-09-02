@@ -6,12 +6,12 @@ export declare class Row {
     private data;
     private orig;
     constructor(data?: RowType | Object | null);
-    set(key: string, value: any): void;
-    get(key?: string, dflt?: any): any;
-    del(key: string): void;
+    set(key: string, value: any, which?: string): void;
+    get(key?: string, dflt?: any, which?: string): any;
+    del(key: string, which?: string): void;
+    keys(which?: string): Iterable<string>;
+    values(which?: string): Iterable<any>;
     forEach(cb: CallBack): void;
-    keys(): Iterable<string>;
-    values(): Iterable<any>;
     isChanged(fieldName: string): boolean;
     changedValues(): RowType;
 }
